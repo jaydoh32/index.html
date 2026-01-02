@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Home Network Troubleshooter</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: linear-gradient(to right, #eef2f7, #dbeafe);
+  margin: 0;
+  padding: 20px;
+}
+
+#container {
+  max-width: 650px;
+  margin: auto;
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+h1 {
+  text-align: center;
+  color: #1f2937;
+}
+
+#progress {
+  height: 10px;
+  background: #e5e7eb;
+  border-radius: 5px;
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+
+#progress-bar {
+  height: 10px;
+  width: 0%;
+  background: #3b82f6;
+}
+
+#question {
+  font-size: 1.2rem;
+  margin-bottom: 20px;
+}
+
+#buttons {
+  text-align: center;
+}
+
+button {
+  padding: 12px 25px;
+  margin: 10px;
+  font-size: 16px;
+  font-weight: bold;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.yes {
+  background-color: #22c55e;
+  color: white;
+}
+
+.no {
+  background-color: #ef4444;
+  color: white;
+}
+
+#result {
+  display: none;
+  padding: 20px;
+  background: #f0f9ff;
+  border-left: 6px solid #3b82f6;
+  border-radius: 6px;
+  font-size: 1.1rem;
+}
+</style>
+</head>
+
+<body>
+
+<div id="container">
+  <h1>Home Network Troubleshooter</h1>
+
+  <div id="progress">
+    <div id="progress-bar"></div>
+  </div>
+
+  <div id="question"></div>
+
+  <div id="buttons">
+    <button class="yes" onclick="answer('yes')">Yes</button>
+    <button class="no" onclick="answer('no')">No</button>
+  </div>
+
+  <div id="result"></div>
+</div>
+
+<script>
+const tree = {
+  q1: { text: "Is the problem happening on all devices in the home?", yes: "q2", no: "q7" },
+  q2: { text: "Are the modem and router powered on with normal lights?", yes: "q3", no: { result: "Power cycle both devices. Unplug modem and router, wait two minutes, plug in modem first, then router." } },
+  q3: { text: "Is the Internet light on the modem normal for your provider?", yes: "q4", no: { result: "Check coax or fiber cables. Reseat connections. Contact your Internet provider if the light stays abnormal." } },
+  q4: { text: "Can you access the router settings page from a connected device?", yes: "q5", no: { result: "Connect using Ethernet. If still inaccessible, factory reset the router and reconfigure WiFi." } },
+  q5: { text: "Does the router show Internet connection but devices cannot browse?", yes: { result: "Change DNS to automatic or public DNS, restart the router, and clear browser cache." }, no: "q6" },
+  q6: { text: "Is the connection slow on all devices?", yes: { result: "Check connected devices, move router to a central location, change WiFi channel to auto, and update firmware." }, no: { result: "Likely congestion. Schedule weekly router reboots or consider a mesh system." } },
+  q7: { text: "Is the affected device using WiFi?", yes: "q8", no: { result: "Check Ethernet cable and ports. Try another cable. Device network adapter may be faulty." } },
+  q8: { text: "Does the device see the WiFi network name?", yes: "q9", no: { result: "Restart device WiFi and router. Move closer and ensure SSID broadcast is enabled." } },
+  q9: { text: "Does the device connect but show no Internet?", yes: { result: "Forget the WiFi network, reconnect, set network to automatic, and disable VPN if enabled." }, no: "q10" },
+  q10: { text: "Is the connection slow or unstable only on this device?", yes: { result: "Update operating system and network drivers, scan for malware, and test on another network." }, no: { result: "Issue resolved or user error corrected." } }
+};
+
+let current = "q1";
+let steps = 0;
+const totalSteps = Object.keys(tree).length;
+
+function showQuestion(node) {
+  document.getElementById("question").innerText = node.text;
+}
+
+function showResult(text) {
+  document.getElementById("question").style.display = "none";
+  document.getElementById("buttons").style.display = "none";
+  const box = document.getElementById("result");
+  box.style.display = "block";
+  box.innerHTML = "<strong>Solution</strong><br><br>" + text;
+}
+
+function updateProgress() {
+  const percent = Math.min((steps / totalSteps) * 100, 100);
+  document.getElementById("progress-bar").style.width = percent + "%";
+}
+
+function answer(choice) {
+  steps++;
+  const node = tree[current];
+  const next = node[choice];
+  updateProgress();
+
+  if (typeof next === "string") {
+    current = next;
+    showQuestion(tree[current]);
+  } else {
+    showResult(next.result);
+  }
+}
+
+showQuestion(tree[current]);
+</script>
+
+</body>
+</html>
